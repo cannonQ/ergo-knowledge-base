@@ -8,14 +8,14 @@ sdk: [none]
 author: CannonQ
 source: original
 license: AGPL-3.0
-updated: 2026-11-26
+updated: 2026-12-02
 index: false
 ---
 # Chain facts: YOLO SigmaChain
 
 The contract under review runs on YOLO SigmaChain, a fork of the Ergo node at v6.0.8 with the same script language and the same eUTXO model. The audit method, the vulnerability categories and the traps apply unchanged. The numbers do not.
 
-**Source of every value below:** the YOLO developer guide, <https://github.com/YOLO-Sigmachain/yolo-contracts/blob/main/docs/developer-guide.md>, as read on 26 November 2026 (guide dated 22 November 2026). The guide is the authority; if it differs from this page, the guide is right. YOLO has run only on private test chains. There is no public network yet, and the guide says its genesis values are settings that are not yet fixed for the public testnet. Confirm any value a finding depends on against the guide or a node before you rate the finding.
+**Source of every value below:** the YOLO developer guide, <https://github.com/YOLO-Sigmachain/yolo-contracts/blob/main/docs/developer-guide.md>, as read on 26 November 2026 (guide dated 22 November 2026), except the proof-of-work height, which is taken from the node source (see Scripts). The guide is the authority for every value except the proof-of-work height, which this page takes from the node source; for any other value, if the guide differs from this page, the guide is right. YOLO has run only on private test chains. There is no public network yet, and the guide says its genesis values are settings that are not yet fixed for the public testnet. Confirm any value a finding depends on against the guide or a node before you rate the finding.
 
 ## How to read the rest of this audit context
 
@@ -89,9 +89,10 @@ Guide section "Storage rent".
 ## Scripts
 
 - Sigma 6.0 is available from block 1: version 3 trees and the 6.0 methods need no activation. See the tree version 3 section of this context.
-- YOLO's proof of work uses the block height divided by 4 where Ergo uses the block height. `Header.checkPow` applies Ergo's rule and does not work for a YOLO header. A contract that verifies YOLO headers must use `Global.powHit` and pass height / 4 and the table size N for that same value itself.
+- YOLO's proof of work uses the pow height, 1,527,810 + block height / 32 in whole-number division, where Ergo uses the block height: for the table size N, the table contents and the height in the work sent to miners. `Header.checkPow` applies Ergo's rule and does not work for a YOLO header, except at block 1,577,094, the only height at which the two are equal. A contract that verifies YOLO headers must use `Global.powHit`, compute the pow height itself, pass it as 4 big-endian bytes, and pass the table size N for that same pow height. N is 161,503,965 from block 1 to block 262,079 and first changes, to 169,579,095, at block 262,080. Later values are Autolykos2's `calcN` of the pow height.
+- Source of the proof-of-work height: the YOLO node, branch `pow-height-offset`, commit `a3c22ce06` (settings `ergo.chain.powScheme.powHeightDivisor = 32` and `powHeightOffset = 1527810`). The node's public main branch, and the guide as read on the date above, still give height / 4 until that branch is merged.
 
-Guide sections "The short version", "Scripts".
+Guide sections "The short version", "Scripts"; node branch `pow-height-offset` for the proof-of-work height.
 
 ## Addresses
 
@@ -108,6 +109,6 @@ Guide section "Difficulty, limits and voting".
 
 ## Limits of this page
 
-- Every value is copied from the guide on the date above. None was measured for this page.
+- Every value is copied from the guide on the date above, except the proof-of-work height, which is read from the node source named under Scripts. None was measured for this page.
 - No YOLO value has been observed on a public network. None exists.
-- This page is the only place in the EKB that holds YOLO numbers. Other pages link here.
+- This page is the only place in the EKB that holds YOLO numbers, apart from the proof-of-work height repeated in the Sigma 6.0 page and trap X3. Other pages link here.

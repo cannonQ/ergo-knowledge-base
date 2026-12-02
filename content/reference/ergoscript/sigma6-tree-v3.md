@@ -8,7 +8,7 @@ sdk: [none]
 author: CannonQ
 source: original
 license: AGPL-3.0
-updated: 2026-11-26
+updated: 2026-12-02
 ergo_version: "6.0"
 index: false
 ---
@@ -71,7 +71,7 @@ One further observation agrees with the table: the peg project reports that a pa
 | `Global.decodeNbits(nBits)` returns the **difficulty**, not the target. For `nBits` 104330148 it returned 61519568044032, the value of `NBitsUtils.decodeCompactBits`. The target is the group order divided by the difficulty. | Probe |
 | `Global.deserializeTo[Header](bytes)` parses serialized header bytes, and `blake2b256(bytes)` equals both the header's stated id and the parsed header's `.id`. | Probe: 8 real Ergo mainnet headers (heights 1,924,816 to 1,924,821, two of them orphans) and 1 header from a YOLO private test chain (height 3,988) |
 | `Header.checkPow` returns **true** for a real Ergo mainnet header. | Probe: the same 8 Ergo headers |
-| `Header.checkPow` returns **false** for a valid YOLO header. It applies Ergo's rule, which feeds the block height into the proof of work; YOLO feeds height / 4. A contract that checks YOLO headers must compute the hit with `Global.powHit` at height / 4 with the table size N for that value. | Probe: 1 YOLO test-chain header. The YOLO developer guide states the same. The peg project reports the same for four YOLO headers; that run was not repeated here |
+| `Header.checkPow` returns **false** for a valid YOLO header except by chance (about one header in the difficulty; half of them at the devnet's difficulty 2). It applies Ergo's rule, which feeds the block height into the proof of work; YOLO feeds the pow height, 1,527,810 + height / 32 (whole-number division). A contract that checks YOLO headers must compute the hit with `Global.powHit` at that pow height with the table size N for that value. The two heights are equal only at block 1,577,094, where `checkPow` would accept a valid YOLO header; that follows from the code (sigma-state 6.0.7 `Autolykos2PowValidation.hitForVersion2` uses the header height for the table seed and N where the node uses the pow height, and both hash the same header message) and was not probed. | Probe: 1 YOLO test-chain header, mined under the earlier rule, height / 4. The rule changed to 1,527,810 + height / 32 on 1 December 2026 (YOLO node, branch `pow-height-offset`, commit `a3c22ce06`; the node's public main branch still has height / 4 until that branch is merged), and the probe was not repeated under it. The peg project reports the same for four YOLO headers under the earlier rule; that run was not repeated here |
 | A header with one bit of the nonce or of the timestamp changed fails a contract that requires `hdr.id == id && hdr.checkPow`. | Harness result (relay contract, 2 cases) |
 | `Global.deserializeTo[Box](bytes)` accepts the bytes a node stores for a box in its UTXO state tree, and the `.id` of the parsed box is that tree's key. So `header.stateRoot.get(box.id, proof)` proves that the box existed in the state after that block. | Harness result: 4 real boxes from a YOLO test node with that node's own proofs, each accepted; a box's bytes with another box's proof, bytes with the amount changed, and a header with a different state root each rejected |
 | The node endpoint `POST /utxo/getBoxesBinaryProof` proves a box against the node's current tip only. | Stated in the handoff from the peg project as read in the node source. Not checked for this page |

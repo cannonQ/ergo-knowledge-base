@@ -8,7 +8,7 @@ sdk: [none]
 author: CannonQ
 source: original
 license: AGPL-3.0
-updated: 2026-11-26
+updated: 2026-12-02
 index: false
 ---
 # Proposed cross-chain traps
@@ -21,7 +21,7 @@ They apply when a contract trusts another chain's headers or proves another chai
 |---|---|---|
 | X1 | Header trusted on its own stated difficulty | Is the difficulty of each new header bounded against its parent's, by the source chain's own adjustment rule? Without that, a minority miner wins with one lucky block that states a high difficulty. |
 | X2 | Confirmations counted in blocks | Is depth counted in work, at the proven header's own difficulty? If it is counted in blocks, a run of cheap low-difficulty blocks stands in for depth. |
-| X3 | Wrong proof-of-work rule for the chain being read | `Header.checkPow` applies Ergo's rule. A header from a chain with another rule (YOLO feeds height / 4) needs `Global.powHit` with that chain's inputs. Check the height input, the table size N and the direction of the comparison against the target. |
+| X3 | Wrong proof-of-work rule for the chain being read | `Header.checkPow` applies Ergo's rule. A header from a chain with another rule (YOLO feeds 1,527,810 + height / 32) needs `Global.powHit` with that chain's inputs. Check the height input, the table size N and the direction of the comparison against the target. |
 | X4 | Start state the script cannot check | A relay's first header, or a registry that is not empty at creation, is taken on trust by every later spend. Is there a published start procedure and a check anyone can run against the creation box? |
 | X5 | Cap window that can be backdated across idle periods | After N idle windows, can the window start be set in the past so that the cap is taken N times in one block? Close relative of T10 and T14. |
 | X6 | Record larger than the cap | Can a user create a claim that no window can ever pay? Then the funds behind it are locked for good. |
